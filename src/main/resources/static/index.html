@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>HelpDesk-Agent 演示</title>
+    <style>
+        body { font-family: sans-serif; max-width: 720px; margin: 40px auto; }
+        #answer { white-space: pre-wrap; border: 1px solid #ccc; padding: 12px; min-height: 120px; border-radius: 8px; }
+        input { width: 70%; padding: 8px; }
+        button { padding: 8px 16px; }
+    </style>
+</head>
+<body>
+<h2>HelpDesk-Agent(Phase 1:流式对话)</h2>
+<input id="msg" placeholder="输入问题,如:你好,我叫罗俊佑">
+<button onclick="send()">发送</button>
+<div id="answer"></div>
+<script>
+    const conversationId = 'demo-' + Math.random().toString(36).slice(2, 8);
+    let es = null;
+    function send() {
+        const msg = document.getElementById('msg').value.trim();
+        if (!msg) return;
+        if (es) es.close();
+        const box = document.getElementById('answer');
+        box.textContent = '';
+        es = new EventSource('/api/chat/stream?conversationId=' + conversationId
+            + '&message=' + encodeURIComponent(msg));
+        es.addEventListener('message', e => { box.textContent += e.data; });
+        es.addEventListener('done', () => es.close());
+        es.addEventListener('error', e => { if (e.data) box.textContent += '\n[错误] ' + e.data; es.close(); });
+    }
+</script>
+</body>
+</html>
